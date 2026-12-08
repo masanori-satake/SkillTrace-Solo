@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.20.2] - 2026-12-08
+
+### English
+
+- Series-consistency cleanup (no behaviour change): added the
+  series-standard README anchor check
+  (`scripts/check-readme-anchors.js`, same as the other Solo/Duo/Jam
+  extensions) and wired it into a new `lint` script, which `compile`
+  and `package` now run. This changelog now uses the series-standard
+  entry format — title `# Changelog`, each release written as
+  `### English` followed by `### 日本語` — and the convention is
+  recorded in AGENTS.md. Past entries are unchanged. (`engines.vscode`
+  `^1.90.0`, the Workspace Trust declaration, and the 512px icon
+  already matched the series standard.)
+
+### 日本語
+
+- シリーズ不統一の是正（挙動の変更なし）：シリーズ標準の README
+  アンカー検査（`scripts/check-readme-anchors.js`、他本と同内容）を
+  追加し、新設した `lint` スクリプトに配線しました。`compile` と
+  `package` でも実行されます。本 CHANGELOG の新規エントリ形式も
+  シリーズ標準形（題名 `# Changelog`、各版の項目は `### English` →
+  `### 日本語` の順）に揃え、規約を AGENTS.md に明記しました。
+  過去エントリは変更していません。（`engines.vscode` `^1.90.0`、
+  Workspace Trust 宣言、512px アイコンは既に標準どおりでした。）
+
 ## [1.20.1] - 2026-12-08
 
 ### Changed
