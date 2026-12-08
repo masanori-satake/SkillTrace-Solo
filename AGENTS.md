@@ -26,7 +26,7 @@ pre-commit フックおよび CI にてバージョン更新チェックが実�
 - `CHANGELOG.md` (`## [X.Y.Z]` 形式のヘッダー追加)
 
 ### 3. CHANGELOG.md の記述
-バージョン更新後、`CHANGELOG.md` に新しいリリース項目（`## [X.Y.Z]`）を追加し、行った変更内容の概要を**日本語**でわかりやすく記述・更新してください。
+バージョン更新後、`CHANGELOG.md` に新しいリリース項目（`## [X.Y.Z]`）を追加し、行った変更内容の概要を記述・更新してください。CHANGELOG の新規エントリはシリーズ標準形（題名 `# Changelog`、各版の項目は `### English` → `### 日本語` の順）で書いてください。過去エントリは書き換えません。
 
 ## 🔒 設計原則（変更不可）
 
@@ -60,7 +60,7 @@ pre-commit フックおよび CI にてバージョン更新チェックが実�
 ```bash
 npm install
 npm test            # compile-tests + node --test（実データ正解値を固定した回帰テスト含む）
-npm run compile     # check-version + check-types + esbuild
+npm run compile     # check-version + check-types + lint（README アンカー検査）+ esbuild
 npm run package     # 本番ビルド
 npm run update-version <X.Y.Z>  # 4点一括のバージョン更新
 ```
@@ -70,4 +70,4 @@ npm run update-version <X.Y.Z>  # 4点一括のバージョン更新
 - 言語は TypeScript（strict）。ビルドは esbuild、出力は `dist/extension.js`。
 - `src/core/` の純粋モジュールは `vscode` に依存させない（単体テスト可能に保つ）。
 - core の挙動を変える場合は、Phase 1 CLI の実測（フィクスチャ正解値）と一致するか回帰テストで確認する。
-- README / CHANGELOG の体裁は Solo シリーズ共通の型に従う（英語→日本語、Keep a Changelog 式の見出し）。
+- README / CHANGELOG の体裁は Solo シリーズ共通の型に従う（英語→日本語、CHANGELOG は題名 `# Changelog` で新規エントリは `### English` → `### 日本語`）。README を編集したら `npm run check-readme-anchors` が通ることを確認する。
