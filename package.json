@@ -39,6 +39,7 @@
         "title": "%command.showSkillTotals%"
       },
       {
+        "category": "SkillTrace",
         "command": "skilltrace.showFileUsage",
         "title": "%command.showFileUsage%"
       },
@@ -191,7 +192,7 @@
           "description": "%config.filterToCurrentWorkspace%"
         }
       },
-      "title": "SkillTrace-Solo"
+      "title": "%config.title%"
     },
     "menus": {
       "view/title": [
@@ -355,6 +356,6 @@
     "check-version-bump": "node scripts/check-version.js --check-bump",
     "update-version": "node scripts/update-version.js"
   },
-  "version": "1.20.0",
+  "version": "1.20.1",
   "icon": "icon.png"
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.1] - 2026-12-08
+
+### Changed
+
+- Series-consistency cleanup (no behaviour change): removed the "Current version" lines from the README (the version badge at the top remains), gave the "Show per-file reach" command the same "SkillTrace" category as every other command in the Command Palette, and moved the settings title into the localisation files (`%config.title%`, English and Japanese).
+
+### 変更 (Changed)
+
+- シリーズ統一のための是正（動作の変更なし）: README の「現在のバージョン」行を削除しました（冒頭のバージョンバッヂは残ります）。コマンドパレットで「ファイル別の到達を見る」コマンドにも、他の全コマンドと同じ「SkillTrace」カテゴリを付けました。設定画面のタイトルを言語ファイル（`%config.title%`、英語・日本語）へ移しました。
+
 ## [1.20.0] - 2026-11-27
 
 ### Added

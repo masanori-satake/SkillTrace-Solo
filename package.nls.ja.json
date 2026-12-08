@@ -2,6 +2,7 @@
   "command.openLearning": "学習ドキュメントを開く",
   "command.refresh": "トレースを更新",
   "command.showSummary": "サマリを表示（トークンとタイムライン）",
+  "config.title": "SkillTrace-Solo",
   "config.sessionStateDir": "Copilot CLI の session-state フォルダがあるディレクトリ。空 = ~/.copilot/session-state。",
   "capabilities.untrustedWorkspaces": "SkillTrace はワークスペース内のファイルを読み、スキル外のファイルへの参照も辿り、共有されうるフォルダへ注釈を書き込むため、信頼されていないワークスペースでは動作しません。",
   "view.name": "SkillTrace",
