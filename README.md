@@ -1,6 +1,6 @@
 # SkillTrace-Solo
 
-[![Version](https://img.shields.io/badge/version-v1.20.2-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-v1.21.0-blue.svg)](package.json)
 [![Visual Studio Marketplace](https://vsmarketplacebadges.dev/version/masanori-satake.skilltrace-solo.svg?label=Marketplace&color=blue)](https://marketplace.visualstudio.com/items?itemName=masanori-satake.skilltrace-solo)
 [![Open VSX](https://img.shields.io/open-vsx/v/masanori-satake/skilltrace-solo?label=Open%20VSX)](https://open-vsx.org/extension/masanori-satake/skilltrace-solo)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/masanori-satake/SkillTrace-Solo)](https://github.com/masanori-satake/SkillTrace-Solo/releases)
@@ -89,7 +89,7 @@ When GitHub Copilot or Amazon Kiro runs a skill, it follows references from `SKI
 
 - From the Visual Studio Marketplace: search for **SkillTrace-Solo**, or install from the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=masanori-satake.skilltrace-solo). Updates arrive through VS Code as usual.
 - From a VSIX file:
-  1. Download `skilltrace-solo-1.20.2.vsix` from [GitHub Releases](https://github.com/masanori-satake/SkillTrace-Solo/releases)
+  1. Download `skilltrace-solo-1.21.0.vsix` from [GitHub Releases](https://github.com/masanori-satake/SkillTrace-Solo/releases)
   2. In VS Code, run "Extensions: Install from VSIX..." from the Command Palette and select the file.
 
 ---
@@ -209,7 +209,7 @@ MIT — see [LICENSE](LICENSE).
 
 **SkillTrace-Solo** は、AI エージェントが Agent Skill を実行したときに *実際に* どのファイルを読み込んだかを表示する、軽量・100%ローカルの VS Code 拡張機能です。同じスキルを静的に解析する [SkillMap-Solo](https://marketplace.visualstudio.com/items?itemName=masanori-satake.skillmap-solo) に対する、動的解析の担当です。
 
-GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` から `references/` やその先へ参照を辿ります。しかし画面のどこを見ても、実際にどこまで辿り着いたか、いくら消費したか、コンテキストウィンドウがどれだけ埋まったかは分かりません。SkillTrace は、エージェントが標準で書き出しているセッション記録（Copilot CLI: `~/.copilot/session-state/<id>/events.jsonl`、Kiro: `~/.kiro/sessions/<バケット>/sess_<UUID>/`、VS Code チャット: `workspaceStorage/<ハッシュ>/chatSessions/<ID>.jsonl`）をスキルの参照グラフに重ね、ファイルごとの到達の確度、実測（Copilot はトークン、Kiro はクレジット）、コンテキストウィンドウ使用量を表示します。設定は不要で、記録は標準で書かれるため、過去のセッションも後から分析できます。
+GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` から `references/` やその先へ参照を辿ります。しかし画面のどこを見ても、実際にどこまで辿り着いたか、いくら消費したか、コンテキストウィンドウがどれだけ埋まったかは分かりません。SkillTrace は、エージェントが標準で書き出しているセッション記録（Copilot CLI: `~/.copilot/session-state/<id>/events.jsonl`、Kiro: `~/.kiro/sessions/<バケット>/sess_<UUID>/`、VS Code チャット: `workspaceStorage/<ハッシュ>/chatSessions/<ID>.jsonl`）をスキルの参照グラフに重ね、ファイルごとの到達の確度、実測（Copilot はトークン、Kiro はクレジット）、コンテキストウィンドウ占有量を表示します。設定は不要で、記録は標準で書かれるため、過去のセッションも後から分析できます。
 
 ---
 
@@ -241,10 +241,10 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
    - **確度高**: 内容がモデルのコンテキストに読み込まれたことを記録で確認できた。**確度中**: ファイルを読むツール呼び出しが成功した。**確度低**: 言及のみ。
    - 記録が見つからないファイルは「記録なし」と表示します。これは「読まれていない」ことの証明ではありません。到達順の番号はセッション全体の通し番号で、再生ボタンでその順に点灯させることもできます。
 
-3. **実測とコンテキストウィンドウ使用量**
+3. **実測とコンテキストウィンドウ占有量**
    - セッション記録から、ターン別と合計の実測を表示します。Copilot は入力 / 出力 / キャッシュ読取 / キャッシュ書込 / 推論トークンと、入力のうちキャッシュ再利用で済んだ割合。Kiro は記録にトークン数がないため、ターンごとのクレジットで表示します。VS Code チャットは記録に両方が残るため、入力 / 出力トークンとリクエストごとのクレジットを表示します。
-   - コンテキストウィンドウ使用量のグラフで、最後のターン時点で窓がどれだけ埋まっていたかを表示します（Kiro は記録に残る使用率 %）。静かに精度を落とす「あふれ」が見えるようになります。推移は文書コピーにも入ります（HTML は SVG のグラフ、Markdown はブロック文字のスパークラインと最大値）。
-   - スキルが起動しなかったセッション（Kiro の仕様駆動など）でも、記録にあれば常時文脈（steering / AGENTS.md）と実測を表示します。
+   - コンテキストウィンドウ占有量のグラフで、最後のターン時点で窓がどれだけ埋まっていたかを表示します（Kiro は記録に残る使用率 %）。静かに精度を落とす「あふれ」が見えるようになります。推移は文書コピーにも入ります（HTML は SVG のグラフ、Markdown はブロック文字のスパークラインと最大値）。
+   - スキルが起動しなかったセッション（Kiro の仕様駆動など）でも、記録にあれば常時コンテキスト（steering / AGENTS.md）と実測を表示します。
    - 履歴ツリーとサマリのツリーでは、各ファイルに、そのスキルの全ファイルの推定トークン合計に対する割合をバーで添えます。重いファイルが一目で分かります。文書コピーではノード詳細の表にもバーを添えます（ノード詳細は文書コピーのみの表で、画面のスキルサマリではツリー側にバーが付きます）。
 
 4. **説明が自己完結する二層のサマリ**
@@ -282,7 +282,7 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
 
 - Visual Studio Marketplace から: **SkillTrace-Solo** で検索するか、[Marketplace のページ](https://marketplace.visualstudio.com/items?itemName=masanori-satake.skilltrace-solo)からインストールしてください。更新は通常どおり VS Code 経由で届きます。
 - VSIX ファイルから:
-  1. [GitHub Releases](https://github.com/masanori-satake/SkillTrace-Solo/releases) から `skilltrace-solo-1.20.2.vsix` をダウンロードする
+  1. [GitHub Releases](https://github.com/masanori-satake/SkillTrace-Solo/releases) から `skilltrace-solo-1.21.0.vsix` をダウンロードする
   2. VS Code のコマンドパレットで「Extensions: Install from VSIX...」を実行し、ファイルを選ぶ
 
 ---
@@ -362,7 +362,7 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
 - プラットフォームの記録形式が変わると、到達の対応付けに漏れが出ることがあります。「記録なし」は「読まれていない」という意味では決してありません。
 - Kiro のセッションでは、記録にトークン数がないため、実測はクレジット、文脈使用量は割合（%）で表示します。両プラットフォームの数値は相互に換算できません。
 - ファイルごとに表示するトークン数はファイルサイズからの推定です。「実測」と付いている使用量だけがセッション記録由来の値です。
-- 静的なコンテキストウィンドウ使用率ゲージ（スキルの推定サイズ ÷ モデル別の窓）は v1 には入っていません。静的解析を担う SkillMap-Solo と合わせて計画しています。
+- 静的なコンテキストウィンドウ占有率ゲージ（スキルの推定サイズ ÷ モデル別の窓）は v1 には入っていません。静的解析を担う SkillMap-Solo と合わせて計画しています。
 
 ---
 
@@ -370,7 +370,7 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
 ### 🧭 ロードマップ
 
 - セッション比較
-- 静的コンテキストウィンドウ使用率ゲージ（SkillMap-Solo と連携）
+- 静的コンテキストウィンドウ占有率ゲージ（SkillMap-Solo と連携）
 - 履歴の検索・フィルタ
 - 学習ドキュメント第2弾（他環境での利用実績を踏まえて）
 

@@ -358,6 +358,6 @@
     "lint": "npm run check-readme-anchors",
     "check-readme-anchors": "node scripts/check-readme-anchors.js"
   },
-  "version": "1.20.2",
+  "version": "1.21.0",
   "icon": "icon.png"
 }
