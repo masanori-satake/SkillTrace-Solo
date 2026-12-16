@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.21.1] - 2026-12-16
+
+### English
+
+- Fixed the glossary table layout: long metric labels in the term
+  column no longer squeeze the description column (fixed table layout,
+  term column 38%, wrapping allowed). Same fix in the copied document.
+
+### 日本語
+
+- 用語の説明の表レイアウトを修正。用語列の長い指標ラベルで説明列が
+  圧縮されなくなった（固定レイアウト、用語列38%、折り返し可）。
+  文書コピー側も同様。
+
 ## [1.21.0] - 2026-12-16
 
 ### English
