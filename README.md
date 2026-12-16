@@ -74,13 +74,13 @@ When GitHub Copilot or Amazon Kiro runs a skill, it follows references from `SKI
    - The skill summary opens with a node-link diagram of the designed reference structure: shared references converge on a single node and cycles appear as loops. Node colour is the certainty of arrival, size is estimated tokens. Read it next to the co-reading graph to compare the designed structure with the structure of actual use.
 
 10. **A learning aid, not just a meter**
-   - Bundled learning docs (`docs/learning/`) explain the concepts behind the displays — "read" vs "loaded into context", token kinds and credits, and how Copilot's and Kiro's session records compare — using real session numbers. Open them from the "SkillTrace: Open Learning Docs" command.
+    - Bundled learning docs (`docs/learning/`) explain the concepts behind the displays — "read" vs "loaded into context", token kinds and credits, and how Copilot's and Kiro's session records compare — using real session numbers. Open them from the "SkillTrace: Open Learning Docs" command.
 
 11. **Session annotations — verdicts and notes that never touch the records**
-   - Verdicts (good / ok / bad) and notes about a session, or about a single turn in it, live in separate annotation files (`.skilltrace-annotations/` in your home folder, and in a workspace folder when shared) — the session records themselves are never modified. You can add, change, and retract your own verdicts and notes from the history (the session item's context menu) or the Command Palette; the default destination is your personal folder, and the shared folder is used only when you choose it. The latest verdict shows in the history, and the session summary lists all annotations, including ones written by other tools: the format is an open specification (`docs/session-annotations.md`), and values can carry a type (percent, duration, …) so summaries can format them properly.
+    - Verdicts (good / ok / bad) and notes about a session, or about a single turn in it, live in separate annotation files (`.skilltrace-annotations/` in your home folder, and in a workspace folder when shared) — the session records themselves are never modified. You can add, change, and retract your own verdicts and notes from the history (the session item's context menu) or the Command Palette; the default destination is your personal folder, and the shared folder is used only when you choose it. The latest verdict shows in the history, and the session summary lists all annotations, including ones written by other tools: the format is an open specification (`docs/session-annotations.md`), and values can carry a type (percent, duration, …) so summaries can format them properly.
 
 12. **Skills outside the workspace, located from the record**
-   - When an activated skill lives outside the session's workspace — for example in a dedicated skills repository — its location is looked up in the paths the record itself contains (read paths, invocation strings, inclusion documents). If the folder exists and contains SKILL.md, the skill is treated as found: its reference tree, arrivals and token totals are shown as usual, with a note in the summary and the tree saying it was located from the record and where it lives. Only paths that actually appear in the record are used; no additional directories are scanned.
+    - When an activated skill lives outside the session's workspace — for example in a dedicated skills repository — its location is looked up in the paths the record itself contains (read paths, invocation strings, inclusion documents). If the folder exists and contains SKILL.md, the skill is treated as found: its reference tree, arrivals and token totals are shown as usual, with a note in the summary and the tree saying it was located from the record and where it lives. Only paths that actually appear in the record are used; no additional directories are scanned.
 
 ---
 
@@ -267,13 +267,13 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
    - スキルサマリの先頭に、設計した参照構造のノードリンク図を示します。共有参照は1つの円に集まり、循環は輪として見えます。円の色は到達の確度、大きさは推定トークンです。同時読み込みグラフと見比べることで、「設計した構造」と「実際に使われた構造」を比較できます。
 
 10. **計測ツールであり、学習の道具でもある**
-   - 同梱の学習ドキュメント（`docs/learning/`）が、表示の背後にある概念 — 「読んだ」と「コンテキストに読み込まれた」の違い、トークンの種類とクレジット、Copilot と Kiro のセッション記録の対比 — を、実セッションの数値で解説します。「SkillTrace: 学習ドキュメントを開く」コマンドから開けます。
+    - 同梱の学習ドキュメント（`docs/learning/`）が、表示の背後にある概念 — 「読んだ」と「コンテキストに読み込まれた」の違い、トークンの種類とクレジット、Copilot と Kiro のセッション記録の対比 — を、実セッションの数値で解説します。「SkillTrace: 学習ドキュメントを開く」コマンドから開けます。
 
 11. **セッション注釈 — 記録に触れない評価とメモ**
-   - セッションやその中のターンへの評価（good / ok / bad）とメモは、セッション記録そのものではなく、別の注釈ファイル（個人用はホームフォルダの `.skilltrace-annotations/`、共有用はワークスペースフォルダ）に記録します。自分の評価とメモは、履歴（セッション項目のコンテキストメニュー）またはコマンドパレットから追加・変更・取り消しができ、書き込み先の既定は個人用で、共有用は選んだ場合だけ使います。最新の評価は履歴に表示され、セッションサマリには他のツールが書いた分も含めて注釈が一覧されます。形式は公開仕様（`docs/session-annotations.md`）で、値には型（percent、duration など）を付けられるため、サマリ側で型に適した整形ができます。
+    - セッションやその中のターンへの評価（good / ok / bad）とメモは、セッション記録そのものではなく、別の注釈ファイル（個人用はホームフォルダの `.skilltrace-annotations/`、共有用はワークスペースフォルダ）に記録します。自分の評価とメモは、履歴（セッション項目のコンテキストメニュー）またはコマンドパレットから追加・変更・取り消しができ、書き込み先の既定は個人用で、共有用は選んだ場合だけ使います。最新の評価は履歴に表示され、セッションサマリには他のツールが書いた分も含めて注釈が一覧されます。形式は公開仕様（`docs/session-annotations.md`）で、値には型（percent、duration など）を付けられるため、サマリ側で型に適した整形ができます。
 
 12. **ワークスペース外のスキルを、記録から特定**
-   - 起動したスキルがセッションのワークスペース外にある場合（スキル専用リポジトリにあるスキルなど）、記録自体に残るパス（読み取りパス、起動イベントの文字列、取り込み文書のパス）から所在を探します。そのフォルダが実在して SKILL.md を含んでいれば、そのスキルとして扱い、参照ツリー・到達の内訳・推定トークン合計を通常どおり表示します。サマリとツリーには、記録から特定したことと所在を注記します。使うのは記録に実際に現れたパスだけで、追加のディレクトリ走査はしません。
+    - 起動したスキルがセッションのワークスペース外にある場合（スキル専用リポジトリにあるスキルなど）、記録自体に残るパス（読み取りパス、起動イベントの文字列、取り込み文書のパス）から所在を探します。そのフォルダが実在して SKILL.md を含んでいれば、そのスキルとして扱い、参照ツリー・到達の内訳・推定トークン合計を通常どおり表示します。サマリとツリーには、記録から特定したことと所在を注記します。使うのは記録に実際に現れたパスだけで、追加のディレクトリ走査はしません。
 
 ---
 
