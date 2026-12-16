@@ -156,7 +156,7 @@ if (checkBump) {
     }
 
     if (!baseRef) {
-      errors.push('Could not determine base git ref (origin/main, main, etc.). Cannot verify whether a version bump is required.');
+      console.log('Warning: could not determine base git ref (origin/main, main, etc.); skipping bump check (e.g. pre-commit.ci).');
     } else {
       let basePkgContent = null;
       try {
