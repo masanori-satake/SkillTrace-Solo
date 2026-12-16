@@ -583,8 +583,8 @@ function contextHtml(st: SessionTrace, lang: Lang = "ja"): string {
 
 function glossaryHtml(lang: Lang = "ja"): string {
   const rows = glossaryFor(lang).map(([term, def]) =>
-    `<tr><td style="${H.cell};font-weight:700;white-space:nowrap;vertical-align:top">${esc(term)}</td><td style="${H.cell}">${esc(def)}</td></tr>`).join("");
-  return `<table style="${H.table}"><tr><th style="${H.cell}">${lang === "en" ? "Term" : "用語"}</th><th style="${H.cell}">${lang === "en" ? "Description" : "説明"}</th></tr>${rows}</table>`;
+    `<tr><td style="${H.cell};font-weight:700;vertical-align:top;width:38%;overflow-wrap:anywhere">${esc(term)}</td><td style="${H.cell};vertical-align:top;overflow-wrap:anywhere">${esc(def)}</td></tr>`).join("");
+  return `<table style="${H.table};table-layout:fixed;width:100%"><tr><th style="${H.cell};width:38%">${lang === "en" ? "Term" : "用語"}</th><th style="${H.cell}">${lang === "en" ? "Description" : "説明"}</th></tr>${rows}</table>`;
 }
 
 function notesHtml(sessionScope: boolean, lang: Lang = "ja"): string {
