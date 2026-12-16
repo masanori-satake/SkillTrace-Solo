@@ -116,13 +116,13 @@ function renderFillChart(src: FillSource, lang: Lang = "ja"): string {
   const xLabels = `<text x="${X(0)}" y="${H - 6}" text-anchor="middle">${en ? "Turn" : "ターン"} 1</text>`
     + (series.length > 1 ? `<text x="${X(series.length - 1)}" y="${H - 6}" text-anchor="middle">${en ? "Turn" : "ターン"} ${series.length}</text>` : "");
   const zone = fillZone(src.contextFillRatio, lang);
-  return `<h2>${en ? "Context window usage" : "コンテキストウィンドウ使用量"}</h2>
+  return `<h2>${en ? "Context window occupancy" : "コンテキストウィンドウ占有量 [コンテキストウィンドウ占有量／占有率]"}</h2>
 <p>${en ? "Final usage" : "最終使用量"} ${fmt(src.lastContextCurrentTokens)} / ${en ? "limit" : "上限"} ${fmt(src.contextTokenLimit)} ${en ? "tokens" : "トークン"}
 （${src.contextFillRatio !== null ? (src.contextFillRatio * 100).toFixed(1) + "%" : "—"}）
 <span class="zone" style="color:${zone.color}">● ${zone.label}</span></p>
 <svg width="${W}" height="${H}" style="background:var(--panel);border:1px solid var(--line);border-radius:6px">
 ${grid}<polyline points="${pts}" fill="none" stroke="#6cb2f5" stroke-width="2"/>${dots}${xLabels}</svg>
-<p class="bar-legend">${en ? "Vertical: context window usage (share of the limit) / Horizontal: turn" : "縦軸: コンテキストウィンドウ使用量（上限に対する割合）／ 横軸: ターン"}</p>`;
+<p class="bar-legend">${en ? "Vertical: context window occupancy (share of the limit) / Horizontal: turn" : "縦軸: コンテキストウィンドウ占有量（上限に対する割合）／ 横軸: ターン"}</p>`;
 }
 
 // --- Kiro の実測表示: トークンではなくクレジットと使用率（%）で記録される ---
@@ -178,11 +178,11 @@ function renderKiroUsageChart(src: UsageRatioSource, lang: Lang = "ja"): string 
     + (series.length > 1 ? `<text x="${X(series.length - 1)}" y="${H - 6}" text-anchor="middle">${en ? "Snapshot" : "記録"} ${series.length}</text>` : "");
   const zone = fillZone(src.lastContextUsageRatio ?? null, lang);
   const pct = src.lastContextUsageRatio !== null && src.lastContextUsageRatio !== undefined ? (src.lastContextUsageRatio * 100).toFixed(1) + "%" : "—";
-  return `<h2>${en ? "Context window usage" : "コンテキストウィンドウ使用量"}</h2>
+  return `<h2>${en ? "Context window occupancy" : "コンテキストウィンドウ占有量 [コンテキストウィンドウ占有量／占有率]"}</h2>
 <p>${en ? "Final usage ratio" : "最終使用率"} ${pct} <span class="zone" style="color:${zone.color}">● ${zone.label}</span></p>
 <svg width="${W}" height="${H}" style="background:var(--panel);border:1px solid var(--line);border-radius:6px">
 ${grid}<polyline points="${pts}" fill="none" stroke="#6cb2f5" stroke-width="2"/>${dots}${xLabels}</svg>
-<p class="bar-legend">${en ? "Vertical: context window usage ratio / Horizontal: order of recorded snapshots" : "縦軸: コンテキストウィンドウ使用率 ／ 横軸: 記録された時点の順序"}</p>
+<p class="bar-legend">${en ? "Vertical: context window occupancy ratio / Horizontal: order of recorded snapshots" : "縦軸: コンテキストウィンドウ占有率 ／ 横軸: 記録された時点の順序"}</p>
 <p class="tok">${en ? "Kiro records only the usage ratio (%); absolute token counts and the limit are not recorded." : "Kiro の記録には使用率（%）だけが残ります。トークンの絶対量と上限は記録されません。"}</p>`;
 }
 
@@ -291,7 +291,7 @@ function tokenTable(turns: Trace["turns"], totals: Trace["totals"], lang: Lang =
   const turnRows = turns.map(r =>
     `<tr><td>${r.turn + 1}</td><td>${fmt(r.inputTokens)}</td><td>${fmt(r.cacheReadTokens)}</td><td>${fmt(r.cacheWriteTokens)}</td><td>${fmt(r.outputTokens)}</td><td>${fmt(r.reasoningTokens)}</td></tr>`).join("");
   const obs = cacheWriteObservation(turns, lang);
-  return `<table class="tokens"><tr><th>${en ? "Turn" : "ターン"}</th><th>${en ? "Input" : "入力"}</th><th>${en ? "Cache read" : "キャッシュ読取"}</th><th>${en ? "Cache write" : "キャッシュ書込"}</th><th>${en ? "Output" : "出力"}</th><th>${en ? "Reasoning" : "推論"}</th></tr>${turnRows}
+  return `<table class="tokens"><tr><th>${en ? "Turn" : "ターン"}</th><th>${en ? "Input amount per turn" : "ターン別入力量"}</th><th>${en ? "Cache read amount" : "キャッシュ読取量"}</th><th>${en ? "Cache write amount" : "キャッシュ書込量"}</th><th>${en ? "Output token amount" : "出力トークン量"}</th><th>${en ? "Reasoning token amount" : "推論トークン量"}</th></tr>${turnRows}
 <tr><th>${en ? "Total" : "合計"}</th><th>${fmt(totals.inputTokens)}</th><th>${fmt(totals.cacheReadTokens)}</th><th>${fmt(totals.cacheWriteTokens)}</th><th>${fmt(totals.outputTokens)}</th><th>${fmt(totals.reasoningTokens)}</th></tr></table>
 ${inputBreakdown(totals, lang)}${obs ? `\n<p class="tok">${esc(obs)}</p>` : ""}`;
 }
@@ -536,10 +536,10 @@ export function renderSkillHtml(st: SessionTrace, part: SkillPart, docOpts?: { i
   return renderHtml(shim, part.graph, {
     title: en ? `Skill summary — ${part.skillName}` : `スキルサマリ — ${part.skillName}`,
     scopeNote: en
-      ? `Showing only this skill's scope. ${st.source === "kiro" ? "Credit usage" : "Token usage"} and context window usage are session-wide values (not measurements of this skill alone). Arrival order numbers run across the whole session.`
+      ? `Showing only this skill's scope. ${st.source === "kiro" ? "Credit usage" : "Token usage"} and context window occupancy are session-wide values (not measurements of this skill alone). Arrival order numbers run across the whole session.`
       : st.source === "kiro"
-        ? "このスキルの範囲だけを表示しています。クレジット実測とコンテキストウィンドウ使用量はセッション全体の値です（このスキル単独の実測ではありません）。到達順の番号はセッション全体の通し番号です。"
-        : "このスキルの範囲だけを表示しています。トークン実測とコンテキストウィンドウ使用量はセッション全体の値です（このスキル単独の実測ではありません）。到達順の番号はセッション全体の通し番号です。",
+        ? "このスキルの範囲だけを表示しています。クレジット実測とコンテキストウィンドウ占有量はセッション全体の値です（このスキル単独の実測ではありません）。到達順の番号はセッション全体の通し番号です。"
+        : "このスキルの範囲だけを表示しています。トークン実測とコンテキストウィンドウ占有量はセッション全体の値です（このスキル単独の実測ではありません）。到達順の番号はセッション全体の通し番号です。",
     doc: { md: renderSkillMarkdown(st, part, docOpts), frag: renderSkillHtmlFragment(st, part, docOpts) },
     lang,
   });
@@ -580,9 +580,9 @@ ${healthWarn(st.health, lang)}
 <h2>${en ? "Activated skills" : "起動したスキル"}</h2>
 <table class="skills"><tr><th>${en ? "Skill" : "スキル"}</th><th>${en ? "First arrival" : "最初の到達順"}</th><th>${en ? "Arrivals by certainty" : "到達の内訳（確度別）"}</th><th>${en ? "No record" : "記録なし"}</th><th>${en ? "All files" : "全ファイル"}</th><th>${en ? "Est. tokens (arrived)" : "到達分の推定トークン合計"}</th><th>${en ? "Est. tokens (whole skill)" : "スキル全体の推定トークン合計"}</th></tr>${skillRows}</table>
 ${st.skills.length ? `<p class="tok">${en ? "For a per-skill breakdown, select the skill in the tree and open \"This skill's summary\"." : "スキルごとの詳しい内訳は、ツリーでスキルを選んで「このスキルのサマリ」を開いてください。"}</p>${undiscoveredSkillsNote(st.undiscoveredSkills, lang, st.session.workspace) ? `\n<p class="tok">${esc(undiscoveredSkillsNote(st.undiscoveredSkills, lang, st.session.workspace))}</p>` : ""}` : undiscoveredSkillsNote(st.undiscoveredSkills, lang, st.session.workspace) ? `<p>${esc(undiscoveredSkillsNote(st.undiscoveredSkills, lang, st.session.workspace))}${en ? " The reference tree for this skill cannot be shown." : " そのため、このスキルについては参照ツリーを表示できません。"}</p>` : `<p>${en ? "No skill activation was detected in this session." : "このセッションではスキル起動は検出されませんでした。"}</p>`}${recordLocatedSkillsNote(st.recordLocatedSkills, lang) ? `\n<p class="tok">${esc(recordLocatedSkillsNote(st.recordLocatedSkills, lang))}</p>` : ""}
-${st.contextLoads?.length ? `<h2>${en ? "Always-loaded context (loaded into context)" : "常時文脈（コンテキストへの読み込み）"}</h2>
+${st.contextLoads?.length ? `<h2>${en ? "Always-loaded context amount" : "常時コンテキスト量 [常時コンテキスト量]"}</h2>
 <ul>${st.contextLoads.map(l => `<li>${esc(l.path)}${l.at ? ` (${esc(formatLocalDateTime(l.at, lang))})` : ""}</li>`).join("")}</ul>${firstContextUsageRatio(st.contextUsageSeries) !== null ? `
-<p class="tok">${en ? `First recorded context window usage: ${(firstContextUsageRatio(st.contextUsageSeries)! * 100).toFixed(1)}% (recorded early in the session. It includes the prompt and loaded files, so it is not the usage of the always-loaded context alone — but it is a guide to how heavy that context is)` : `最初に記録されたコンテキストウィンドウ使用率: ${(firstContextUsageRatio(st.contextUsageSeries)! * 100).toFixed(1)}%（セッションの早い段階の記録です。プロンプトや読み込まれたファイルも含まれるため常時文脈だけの使用率は分かりませんが、常時文脈の重さを見る手がかりになります）`}</p>` : ""}
+<p class="tok">${en ? `First recorded context window occupancy: ${(firstContextUsageRatio(st.contextUsageSeries)! * 100).toFixed(1)}% (recorded early in the session. It includes the prompt and loaded files, so it is not the usage of the always-loaded context alone — but it is a guide to how heavy that context is)` : `最初に記録されたコンテキストウィンドウ占有率: ${(firstContextUsageRatio(st.contextUsageSeries)! * 100).toFixed(1)}%（セッションの早い段階の記録です。プロンプトや読み込まれたファイルも含まれるため常時コンテキストだけの占有率は分かりませんが、常時コンテキストの量を見る手がかりになります）`}</p>` : ""}
 <p class="tok">${en ? "Documents that are always loaded as the session's context, apart from skill activation (such as steering)." : "スキル起動とは別に、セッションの文脈として常に読み込まれる文書（steering など）です。"}</p>` : ""}
 ${usageBlock(st, lang)}
 <h2>${en ? "Arrival flow" : "到達の流れ"}</h2>
@@ -812,7 +812,7 @@ export function renderFileUsageHtml(results: SkillFileUsage[], meta: { scanned: 
   }
   body.push(`<div class="note">${en
     ? "\"Read in\" is based on structural evidence in the records (tool arguments, read URIs, always-loaded context inclusions) and is coarser than the per-session traces. \"No reach recorded\" means only that no reach was confirmed in sessions that have records — it does not prove the file is never read. Files not referenced from the skill (and therefore absent from the graph) are not listed."
-    : "「読み込まれた」は、記録に残る構造的な証拠（ツールの引数、読み取り URI、常時文脈への取り込み）に基づく判定で、セッション単位のトレースより粗いものです。「到達なし」は、記録のあるセッションで到達が確認できなかったという意味で、読まれていないことの証明ではありません。スキルから参照されておらず参照グラフに現れないファイルは、この一覧には出ません。"}</div>`);
+    : "「読み込まれた」は、記録に残る構造的な証拠（ツールの引数、読み取り URI、常時コンテキストへの取り込み）に基づく判定で、セッション単位のトレースより粗いものです。「到達なし」は、記録のあるセッションで到達が確認できなかったという意味で、読まれていないことの証明ではありません。スキルから参照されておらず参照グラフに現れないファイルは、この一覧には出ません。"}</div>`);
   return pageShell(title, body.join("\n"), lang);
 }
 

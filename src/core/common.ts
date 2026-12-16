@@ -160,7 +160,7 @@ export function recordLocatedSkillsNote(located: { name: string; dir: string }[]
 }
 
 /** Kiro: 最初に記録された文脈使用率（contextUsage の最初のスナップショット。
- *  最初のターンの途中で記録されるため「開始前」の値ではない。常時文脈の重さの目安として使う） */
+ *  最初のターンの途中で記録されるため「開始前」の値ではない。常時コンテキストの量の目安として使う） */
 export function firstContextUsageRatio(series?: { ratio: number }[] | null): number | null {
   return series && series.length ? series[0].ratio : null;
 }
@@ -168,37 +168,41 @@ export function firstContextUsageRatio(series?: { ratio: number }[] | null): num
 /** 用語の説明（用語集 v0.1）。レポート末尾の表と、文書コピーの用語表で共有する。
  *  用語が増えたら、ここだけをメンテする */
 export const GLOSSARY: [string, string][] = [
-  ["到達の確度（高 / 中 / 低）", "そのファイルが実際に読み込まれた（到達した）ことを、記録からどれだけ確かに言えるかです。確度高: 内容がモデルのコンテキストに読み込まれた（loaded into context）ことを確認できた状態。確度中: ファイルを読むツール呼び出し（tool call）が成功した記録はあるが、内容がコンテキストに載ったところまでは記録から断定できない。確度低: 会話や記録の中でファイルへの言及はあるだけで、読み取りの記録はない（読まれたかどうかは判断できません）。"],
-  ["記録なし", "そのファイルについての記録が見つからなかった、という意味です。「読まれていない」という意味ではありません（記録の残り方には範囲があります）。"],
-  ["到達・到達順", "ファイルがコンテキストに読み込まれた（または読み取られた）ことを「到達」と呼んでいます。到達順はその順番で、番号はセッション全体の通し番号です。"],
-  ["スキル起動（activation）", "依頼がスキルの description にマッチし（またはスラッシュコマンドで呼ばれ）、SKILL.md 本文がコンテキストに読み込まれることです。スキルは progressive disclosure（段階的開示）で読み込まれます: まず name と description（metadata）だけが常にコンテキストにあり、起動時に本文（instructions）、参照されたときに同梱ファイル（bundled resources）が読み込まれます。"],
+  ["[到達の確度：ファイルのデータがLLMに入力された記録があるか] 到達の確度（高 / 中 / 低）", "そのファイルが実際に読み込まれた（到達した）ことを、記録からどれだけ確かに言えるかです。確度高: 内容がモデルのコンテキストに読み込まれた（loaded into context）ことを確認できた状態。確度中: ファイルを読むツール呼び出し（tool call）が成功した記録はあるが、内容がコンテキストに載ったところまでは記録から断定できない。確度低: 会話や記録の中でファイルへの言及はあるだけで、読み取りの記録はない（読まれたかどうかは判断できません）。"],
+  ["[記録なし：そのファイルのデータがLLMに入力された記録が見つからなかったこと] 記録なし", "そのファイルについての記録が見つからなかった、という意味です。「読まれていない」という意味ではありません（記録の残り方には範囲があります）。"],
+  ["[到達順序：ファイルのデータがLLMに入力された順番] 到達・到達順序", "ファイルがコンテキストに読み込まれた（または読み取られた）ことを「到達」と呼んでいます。到達順はその順番で、番号はセッション全体の通し番号です。"],
+  ["[スキル起動：スキル本文が読み込まれ実行されること] スキル起動（activation）", "依頼がスキルの description にマッチし（またはスラッシュコマンドで呼ばれ）、SKILL.md 本文がコンテキストに読み込まれることです。スキルは progressive disclosure（段階的開示）で読み込まれます: まず name と description（metadata）だけが常にコンテキストにあり、起動時に本文（instructions）、参照されたときに同梱ファイル（bundled resources）が読み込まれます。"],
   ["コンテキスト", "モデルがそのターンで参照している情報全体（システムの指示、会話履歴、読み込まれたファイルなど）のことです。その上限がコンテキストウィンドウ（context window）で、上限に近づくと古い内容が要約・切り捨てられることがあります。"],
-  ["キャッシュ", "前のターンに送った入力と共通する部分を再利用する仕組みです。キャッシュ読取は再利用で済んだ入力、キャッシュ書込は将来の再利用のために保存された入力を指します。コンテキストの上限を増やすものではなく、同じ内容を繰り返し送るコストと時間を減らすためのものです。"],
-  ["コンテキストウィンドウ使用量／使用率", "セッションの最後のターン時点で、コンテキストウィンドウの上限に対してどれだけ使っていたかです。使用量はトークン数、使用率はその割合を指します。"],
-  ["クレジット（credit）", "Kiro での利用量の単位です。トークン数ではなく、依頼（ターン）ごとの作業量に対して課金・記録される単位で、セッション記録の usage_summary にターン単位で残ります。Kiro のセッションでは、SkillTrace はこのクレジット実測を表示します（トークンの内訳は記録されません）。"],
-  ["推定トークン", "ファイルの文字数から概算したトークン数です。実際に消費される量とは別物で、大きさの目安として使います。"],
-  ["実測", "セッション記録に残る usage（API の利用量記録）を集計した値です。入力（input）はモデルへ送られた量、出力（output）は生成された量、推論（reasoning）はモデル内部の推論に使われた量です。キャッシュまわりは「キャッシュ」の項を見てください。"],
+  ["[キャッシュ読取量：前回までのキャッシュが再利用できた量] [キャッシュ書込量：再利用のために保存されたデータ量] [新規入力量：再利用も保存もされず、新しく処理された入力の量] キャッシュ", "前のターンに送った入力と共通する部分を再利用する仕組みです。キャッシュ読取は再利用で済んだ入力、キャッシュ書込は将来の再利用のために保存された入力を指します。コンテキストの上限を増やすものではなく、同じ内容を繰り返し送るコストと時間を減らすためのものです。"],
+  ["[コンテキストウィンドウ占有量／占有率：LLMへの入力が上限に占める量と割合] コンテキストウィンドウ占有量／占有率", "セッションの最後のターン時点で、コンテキストウィンドウの上限に対してどれだけ使っていたかです。使用量はトークン数、使用率はその割合を指します。"],
+  ["[クレジット消費量：Kiroで、ターンごとの作業量に対して記録された利用量] クレジット（credit）", "Kiro での利用量の単位です。トークン数ではなく、依頼（ターン）ごとの作業量に対して課金・記録される単位で、セッション記録の usage_summary にターン単位で残ります。Kiro のセッションでは、SkillTrace はこのクレジット実測を表示します（トークンの内訳は記録されません）。"],
+  ["[推定トークン量：ファイルのデータから算出した、LLMに入力される量の概算] 推定トークン量", "ファイルの文字数から概算したトークン数です。実際に消費される量とは別物で、大きさの目安として使います。"],
+  ["[ターン別入力量：そのターンにLLMに入力された全体の量] [出力トークン量：LLMが返した文章の量] [推論トークン量：LLMが文章を返す前に内部で考えた量] 実測", "セッション記録に残る usage（API の利用量記録）を集計した値です。入力（input）はモデルへ送られた量、出力（output）は生成された量、推論（reasoning）はモデル内部の推論に使われた量です。キャッシュまわりは「キャッシュ」の項を見てください。"],
   ["スキル外", "スキルの格納場所（.github / .kiro / .agents の skills フォルダ配下）には入っていないのに、スキルから参照されているファイルです。.kiro/steering/ の文書など、複数のスキルから共有される文書が該当します。"],
-  ["スキル外の読み取り", "このスキルの参照関係（SKILL.md からの参照の連なり）の外にあり、スキルフォルダの中にも無いファイルを、エージェントが読んだ記録です。スキルフォルダの中にある未参照のファイルは「未参照の読み取り」に分けて表示します。読取失敗と付いているものは、読み取りを試みて失敗した記録です。"],
+  ["[スキル外ファイル一覧：このSkillの参照の連なりの外で、LLMに入力されたファイル] スキル外ファイル一覧", "このスキルの参照関係（SKILL.md からの参照の連なり）の外にあり、スキルフォルダの中にも無いファイルを、エージェントが読んだ記録です。スキルフォルダの中にある未参照のファイルは「未参照の読み取り」に分けて表示します。読取失敗と付いているものは、読み取りを試みて失敗した記録です。"],
   ["未参照の読み取り", "スキルフォルダの中に用意されているのに、SKILL.md からの参照の連なりには含まれていないファイルを読んだ記録です。フォルダを覗いて見つけるなど、参照を辿らずに読まれた可能性があるため、参照ツリーへの到達とは分けて表示します。読取失敗と付いているものは、読み取りを試みて失敗した記録です。"],
+  ["[スキル起動回数：スキル本文が読み込まれ実行された回数] [読み込まれたセッション数：ファイルのデータがLLMに入力されたセッションの数] [同時読み込み一覧：同じセッションで一緒にLLMに入力されたファイルの組み合わせ] スキル別集計", "スキル別集計では、スキルごとの起動回数、ファイルごとに読み込まれたセッション数、同じセッションで一緒に読み込まれたファイルの組み合わせを示します。"],
+  ["[常時コンテキスト量：指示の内容に関係なく、毎回LLMに入力される量] 常時コンテキスト量", "指示の内容に関係なく、毎回LLMに入力される量です。Skillのカタログ（名前と説明の一覧）や steering / AGENTS.md などが該当します。"],
   ["セッション／ターン", "セッションは1つのチャット（会話）全体、ターンはその中でのユーザーとエージェントの往復1回を指します。"],
 ];
 
 /** 用語の説明（英語版）。GLOSSARY と同じ用語・同じ並びで対訳にする */
 export const GLOSSARY_EN: [string, string][] = [
-  ["Arrival certainty (high / medium / low)", "How certain the record lets us be that a file was actually read (reached). High: the record confirms the content was loaded into the model's context. Medium: a tool call that reads the file succeeded, but the record does not by itself prove the content entered the context. Low: the file is only mentioned in the conversation or the record, with no read recorded (whether it was read cannot be determined)."],
-  ["No record", "No record about that file was found. It does not mean the file was not read (records cover a limited scope)."],
-  ["Arrival / arrival order", "A file being loaded into the context (or read) is called its arrival. The arrival order is the sequence of arrivals, numbered across the whole session."],
-  ["Skill activation", "A request matches a skill's description (or the skill is invoked by a slash command) and the SKILL.md body is loaded into the context. Skills are read by progressive disclosure: only the name and description (metadata) are always in context; the body (instructions) loads on activation, and bundled resources load when referenced."],
+  ["[Arrival certainty: whether the record shows the file data was input to the LLM] Arrival certainty (high / medium / low)", "How certain the record lets us be that a file was actually read (reached). High: the record confirms the content was loaded into the model's context. Medium: a tool call that reads the file succeeded, but the record does not by itself prove the content entered the context. Low: the file is only mentioned in the conversation or the record, with no read recorded (whether it was read cannot be determined)."],
+  ["[No record: no record was found that the file data was input to the LLM] No record", "No record about that file was found. It does not mean the file was not read (records cover a limited scope)."],
+  ["[Arrival order: the order in which file data was input to the LLM] Arrival / arrival order", "A file being loaded into the context (or read) is called its arrival. The arrival order is the sequence of arrivals, numbered across the whole session."],
+  ["[Skill activation: the skill body is loaded and executed] Skill activation", "A request matches a skill's description (or the skill is invoked by a slash command) and the SKILL.md body is loaded into the context. Skills are read by progressive disclosure: only the name and description (metadata) are always in context; the body (instructions) loads on activation, and bundled resources load when referenced."],
   ["Context", "Everything the model can refer to in a turn (system instructions, conversation history, loaded files, and so on). Its limit is the context window; near the limit, older content may be summarised or dropped."],
-  ["Cache", "A mechanism that reuses the part of the input shared with previous turns. Cache reads are input served by reuse; cache writes are input stored for future reuse. Caching does not enlarge the context window; it reduces the cost and time of sending the same content repeatedly."],
-  ["Context window usage / usage ratio", "How much of the context window was in use at the session's last turn. Usage is a token count; the ratio is its proportion of the limit."],
-  ["Credit", "The unit of usage in Kiro. Not a token count: usage is charged and recorded per request (turn) in the session record's usage_summary. For Kiro sessions, SkillTrace shows this measured credit usage (no token breakdown is recorded)."],
-  ["Estimated tokens", "A token count estimated from a file's character count. It differs from actual consumption and is meant as a size guide."],
-  ["Measured usage", "Values aggregated from the usage records left in the session record. Input is what was sent to the model, output is what was generated, and reasoning is what the model's internal reasoning used. For caching, see the Cache entry."],
+  ["[Cache read tokens: input served by reusing the prompt cache] [Cache write tokens: input stored for future reuse] [Fresh input tokens: input neither reused nor stored, processed anew] Cache", "A mechanism that reuses the part of the input shared with previous turns. Cache reads are input served by reuse; cache writes are input stored for future reuse. Caching does not enlarge the context window; it reduces the cost and time of sending the same content repeatedly."],
+  ["[Context window occupancy: how much of the limit the input occupies, as amount and ratio] Context window occupancy (amount / ratio)", "How much of the context window was in use at the session's last turn. Usage is a token count; the ratio is its proportion of the limit."],
+  ["[Credits consumed: usage recorded per turn in Kiro] Credit", "The unit of usage in Kiro. Not a token count: usage is charged and recorded per request (turn) in the session record's usage_summary. For Kiro sessions, SkillTrace shows this measured credit usage (no token breakdown is recorded)."],
+  ["[Estimated tokens: approximate input amount computed from the file data] Estimated tokens", "A token count estimated from a file's character count. It differs from actual consumption and is meant as a size guide."],
+  ["[Input tokens per turn: total amount input to the LLM that turn] [Output tokens: amount of text the LLM returned] [Reasoning tokens: amount the LLM spent thinking before replying] Measured usage", "Values aggregated from the usage records left in the session record. Input is what was sent to the model, output is what was generated, and reasoning is what the model's internal reasoning used. For caching, see the Cache entry."],
   ["Outside the skill", "A file that a skill references but that does not live inside a skill location (under the skills folders of .github / .kiro / .agents) — for example documents under .kiro/steering/ shared by several skills."],
-  ["Reads outside the skill", "Records of the agent reading files that lie outside this skill's reference chain (from SKILL.md) and are not stored inside the skill folder either. Unreferenced files inside the folder are listed separately as unreferenced reads. Entries marked as failed reads are records of attempted reads that failed."],
+  ["[Files read outside the skill: files input to the LLM outside this skill's reference chain] Files read outside the skill", "Records of the agent reading files that lie outside this skill's reference chain (from SKILL.md) and are not stored inside the skill folder either. Unreferenced files inside the folder are listed separately as unreferenced reads. Entries marked as failed reads are records of attempted reads that failed."],
   ["Reads inside the skill (unreferenced)", "Records of the agent reading files that are stored inside the skill folder but are not part of its reference chain (from SKILL.md). They may have been found by browsing the folder rather than by following a reference, so they are listed separately from arrivals in the reference tree. Entries marked as failed reads are records of attempted reads that failed."],
+  ["[Skill activation count: how many times the skill body was loaded and executed] [Sessions read: number of sessions in which the file data was input to the LLM] [Co-reading: combinations of files input together in the same session] Skill totals", "Per-skill totals show activation counts, per-file sessions read, and co-reading combinations."],
+  ["[Always-loaded context: amount input to the LLM every turn regardless of the request] Always-loaded context amount", "Input sent every turn regardless of the request, such as the skill catalog (names and descriptions) and steering / AGENTS.md."],
   ["Session / turn", "A session is one whole chat (conversation); a turn is one user–agent round trip within it."],
 ];
 

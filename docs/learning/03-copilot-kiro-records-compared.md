@@ -3,9 +3,9 @@
 ## この文書で分かること
 
 - GitHub Copilot と Amazon Kiro が、セッションの記録をどこに、どんな形式で残すか
-- 「スキルが起動した」「参照ファイルを辿った」「常時文脈が読み込まれた」が、
+- 「スキルが起動した」「参照ファイルを辿った」「常時コンテキストが読み込まれた」が、
   それぞれの記録ではどう表れるか
-- 実測の単位の違い（トークンとクレジット）と、コンテキストウィンドウ使用量の
+- 実測の単位の違い（トークンとクレジット）と、コンテキストウィンドウ占有量の
   記録のされ方の違い
 - 記録を対応付けるときの落とし穴（実機確認で実際に踏んだもの）
 
@@ -51,7 +51,7 @@ flowchart LR
 | ワークスペース | `cwd` が1つだけ記録される | `workspacePaths` / `rootPaths` に複数記録（マルチルートが前提） |
 | スキル起動 | `skill.invoked` イベント | `tool_call`（actionType = `disclose_context`、引数はスキル名） |
 | 参照の辿り | `tool.execution_complete` の成功＋パス | `tool_call`（actionType = `read_files`、引数にパス）＋ `tool_result` |
-| 常時文脈 | `skill.context_delivered_ref` 等の配送イベント | `steering_inclusion` の `documents`（file:// URI の一覧） |
+| 常時コンテキスト | `skill.context_delivered_ref` 等の配送イベント | `steering_inclusion` の `documents`（file:// URI の一覧） |
 | 実測 | トークン内訳（input / output / cache / reasoning） | クレジット（ターン単位、`usage_summary`） |
 | 文脈使用量 | `context_current_tokens`（絶対量）と上限 | `contextUsage`（`usagePercentage`、割合のみ） |
 | 呼び出しと結果の対応 | `toolCallId` | `toolCallId`（`executionId` はターン共通なので使えない） |
@@ -146,7 +146,7 @@ Kiro にはスキル専用のイベント種別がありません。スキル起
   `executionId` はターン内の全イベントで共通の値なので、対応付けには使えません
   （実機確認で踏んだ落とし穴の1つです。§6）
 
-### 常時文脈は steering_inclusion
+### 常時コンテキストは steering_inclusion
 
 `steering_inclusion` の `documents` には、そのターンでコンテキストに
 取り込まれた文書の file:// URI が並びます。実測したセッションでは
@@ -200,7 +200,7 @@ steering のないワークスペースでは、このイベント自体が現�
 もう1つ、Kiro 側の対照データとして、12ルートのワークスペース
 （AGENTS.md と steering が大量に常時読み込まれる環境）での1ターンは
 **19.88 credits** でした。最小構成のプローブ（0.82）の約24倍です。
-常時文脈の量がクレジットを支配する、という構図が実測で見えます
+常時コンテキストの量がクレジットを支配する、という構図が実測で見えます
 （Copilot 側で入力トークンが膨らむ話と同型です。02 を参照）。
 
 ## 5. SkillTrace での対応付け
@@ -215,9 +215,9 @@ SkillTrace は、プラットフォームごとに違う記録を、共通の物
 | 低（言及のみ） | 上記以外のイベントでの言及 | 上記以外のイベントでの言及 |
 
 実測の表示も供給源で切り替えます。Copilot はトークン実測と
-コンテキストウィンドウ使用量（トークン）、Kiro はクレジット実測と
-コンテキストウィンドウ使用率（%）です。Kiro でスキル起動のないセッション
-（仕様駆動など）でも、常時文脈（`documents` の一覧）とクレジットは
+コンテキストウィンドウ占有量（トークン）、Kiro はクレジット実測と
+コンテキストウィンドウ占有率（%）です。Kiro でスキル起動のないセッション
+（仕様駆動など）でも、常時コンテキスト（`documents` の一覧）とクレジットは
 記録から表示できます。
 
 ## 6. 落とし穴（実機確認で踏んだもの）

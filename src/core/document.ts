@@ -16,7 +16,7 @@ function unicodeBar(ratio: number | null | undefined, width = 20): string {
   return "█".repeat(filled) + "░".repeat(width - filled);
 }
 
-/** コンテキストウィンドウ使用量の系列を 0..1 の割合列にする（供給源の違いを吸収する）。
+/** コンテキストウィンドウ占有量の系列を 0..1 の割合列にする（供給源の違いを吸収する）。
  *  Copilot / Copilot Chat はトークン実測 ÷ 上限（上限が記録に無ければ系列の最大値）、
  *  Kiro は記録された使用率そのもの。perTurn は横軸がターンか記録順か */
 function contextRatios(st: SessionTrace): { ratios: number[]; perTurn: boolean; relativeToMax: boolean } | null {
@@ -97,10 +97,10 @@ function contextChartSvg(st: SessionTrace, lang: Lang = "ja"): string {
     + `<text x="${X(ratios.length - 1)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#888888">${unit} ${ratios.length}</text>`;
   const peakLabel = `<text x="${X(peakIdx).toFixed(1)}" y="${Math.max(11, Y(peak) - 8).toFixed(1)}" text-anchor="middle" font-size="11" fill="#d97b29">${en ? "Peak" : "最大"} ${(peak * 100).toFixed(1)}%</text>`;
   const caption = s.relativeToMax
-    ? (en ? "Vertical: context window usage (relative to the series maximum = 100%, because the limit is not recorded) / Horizontal: " + (s.perTurn ? "turn" : "order of recorded snapshots") + ". The orange dot marks the peak."
-      : `縦軸: コンテキストウィンドウ使用量（上限が記録されていないため、系列の最大値を100%とした相対表示）／ 横軸: ${s.perTurn ? "ターン" : "記録された時点の順序"}。オレンジの点は最大の位置です。`)
-    : (en ? "Vertical: context window usage (share of the limit) / Horizontal: " + (s.perTurn ? "turn" : "order of recorded snapshots") + ". The orange dot marks the peak."
-      : `縦軸: コンテキストウィンドウ使用量（上限に対する割合）／ 横軸: ${s.perTurn ? "ターン" : "記録された時点の順序"}。オレンジの点は最大の位置です。`);
+    ? (en ? "Vertical: context window occupancy (relative to the series maximum = 100%, because the limit is not recorded) / Horizontal: " + (s.perTurn ? "turn" : "order of recorded snapshots") + ". The orange dot marks the peak."
+      : `縦軸: コンテキストウィンドウ占有量（上限が記録されていないため、系列の最大値を100%とした相対表示）／ 横軸: ${s.perTurn ? "ターン" : "記録された時点の順序"}。オレンジの点は最大の位置です。`)
+    : (en ? "Vertical: context window occupancy (share of the limit) / Horizontal: " + (s.perTurn ? "turn" : "order of recorded snapshots") + ". The orange dot marks the peak."
+      : `縦軸: コンテキストウィンドウ占有量（上限に対する割合）／ 横軸: ${s.perTurn ? "ターン" : "記録された時点の順序"}。オレンジの点は最大の位置です。`);
   return `<svg width="${W}" height="${H}" style="background:#f4f6f8;border:1px solid #dddddd;border-radius:6px">${grid}<polyline points="${pts}" fill="none" stroke="#6cb2f5" stroke-width="2"/>${dots}${peakLabel}${xLabels}</svg>`
     + `<p style="color:#888888;font-size:12px">${caption}</p>`;
 }
@@ -258,13 +258,13 @@ function measuredMd(st: SessionTrace, lang: Lang = "ja"): string {
   return tokenMd;
 }
 
-/** 常時文脈の節に併記する「最初に記録された使用率」（Kiro の最初の contextUsage） */
+/** 常時コンテキストの節に併記する「最初に記録された使用率」（Kiro の最初の contextUsage） */
 function startUsageText(st: SessionTrace, lang: Lang = "ja"): string {
   const r = firstContextUsageRatio(st.contextUsageSeries);
   if (r === null) return "";
   return lang === "en"
-    ? `First recorded context window usage: ${(r * 100).toFixed(1)}% (recorded early in the session. It includes the prompt and loaded files, so it is not the usage of the always-loaded context alone — but it is a guide to how heavy that context is)`
-    : `最初に記録されたコンテキストウィンドウ使用率: ${(r * 100).toFixed(1)}%（セッションの早い段階の記録です。プロンプトや読み込まれたファイルも含まれるため常時文脈だけの使用率は分かりませんが、常時文脈の重さを見る手がかりになります）`;
+    ? `First recorded context window occupancy: ${(r * 100).toFixed(1)}% (recorded early in the session. It includes the prompt and loaded files, so it is not the usage of the always-loaded context alone — but it is a guide to how heavy that context is)`
+    : `最初に記録されたコンテキストウィンドウ占有率: ${(r * 100).toFixed(1)}%（セッションの早い段階の記録です。プロンプトや読み込まれたファイルも含まれるため常時コンテキストだけの占有率は分かりませんが、常時コンテキストの量を見る手がかりになります）`;
 }
 
 function contextMd(st: SessionTrace, lang: Lang = "ja"): string {
@@ -379,7 +379,7 @@ export function renderSessionMarkdown(st: SessionTrace, opts?: DocumentOptions):
   }).join("\n");
   const trees = st.skills.map(part => `### ${part.skillName}\n\n${treeMd(part, lang)}`).join("\n\n");
   const contextLoads = st.contextLoads?.length
-    ? `\n\n## ${en ? "Always-loaded context (loaded into context)" : "常時文脈（コンテキストへの読み込み）"}\n\n${st.contextLoads.map(l => `- ${l.path}${l.at ? ` (${formatLocalDateTime(l.at, lang)})` : ""}`).join("\n")}${startUsageText(st, lang) ? `\n\n${startUsageText(st, lang)}` : ""}\n\n${en ? "Documents that are always loaded as the session's context, apart from skill activation (such as steering)." : "スキル起動とは別に、セッションの文脈として常に読み込まれる文書（steering など）です。"}` : "";
+    ? `\n\n## ${en ? "Always-loaded context amount" : "常時コンテキスト量"}\n\n${st.contextLoads.map(l => `- ${l.path}${l.at ? ` (${formatLocalDateTime(l.at, lang)})` : ""}`).join("\n")}${startUsageText(st, lang) ? `\n\n${startUsageText(st, lang)}` : ""}\n\n${en ? "Documents that are always loaded as the session's context, apart from skill activation (such as steering)." : "スキル起動とは別に、セッションの文脈として常に読み込まれる文書（steering など）です。"}` : "";
   const unref = st.unreferencedReads.length
     ? `\n\n## ${en ? "Files read inside the skill (unreferenced)" : "スキル内（未参照）で読まれたファイル"}\n\n${st.unreferencedReads.map(r => en ? `- ${r.path} (${r.tool} / ${r.at ? formatLocalDateTime(r.at, lang) : ""})${r.failed ? " (read failed)" : ""}${r.title ? ` — ${r.title}` : ""}` : `- ${r.path}（${r.tool} ／ ${r.at ? formatLocalDateTime(r.at, lang) : ""}）${r.failed ? "（読取失敗）" : ""}${r.title ? ` — ${r.title}` : ""}`).join("\n")}` : "";
   const outside = st.outsideReads.length
@@ -409,7 +409,7 @@ ${trees}${contextLoads}
 
 ${measuredMd(st, lang)}
 
-## ${en ? "Context window usage" : "コンテキストウィンドウ使用量"}
+## ${en ? "Context window occupancy" : "コンテキストウィンドウ占有量"}
 
 ${contextMd(st, lang)}${unref}${outside}${annotationsMd(st, lang)}${notesMd(true, opts)}
 `;
@@ -426,8 +426,8 @@ export function renderSkillMarkdown(st: SessionTrace, part: SkillPart, opts?: Do
 ${metaLines(st, lang).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
 
 > ${en
-    ? `Showing only this skill's scope. ${st.source === "kiro" ? "Credit usage" : "Token usage"} and context window usage are session-wide values (not measurements of this skill alone). Arrival order numbers run across the whole session.`
-    : `このスキルの範囲だけを表示しています。${st.source === "kiro" ? "クレジット実測" : "トークン実測"}とコンテキストウィンドウ使用量はセッション全体の値です（このスキル単独の実測ではありません）。到達順の番号はセッション全体の通し番号です。`}
+    ? `Showing only this skill's scope. ${st.source === "kiro" ? "Credit usage" : "Token usage"} and context window occupancy are session-wide values (not measurements of this skill alone). Arrival order numbers run across the whole session.`
+    : `このスキルの範囲だけを表示しています。${st.source === "kiro" ? "クレジット実測" : "トークン実測"}とコンテキストウィンドウ占有量はセッション全体の値です（このスキル単独の実測ではありません）。到達順の番号はセッション全体の通し番号です。`}
 
 ${en ? "Prompt" : "プロンプト"}:
 > ${st.session.userMessagePreview.replace(/\n/g, " ")}${st.session.userMessageTruncated ? " …" : ""}
@@ -453,7 +453,7 @@ ${nodeRows}
 
 ${measuredMd(st, lang)}
 
-## ${en ? "Context window usage (session-wide)" : "コンテキストウィンドウ使用量（セッション全体）"}
+## ${en ? "Context window occupancy (session-wide)" : "コンテキストウィンドウ占有量（セッション全体）"}
 
 ${contextMd(st, lang)}${notesMd(false, opts)}
 `;
@@ -606,7 +606,7 @@ export function renderSessionHtmlFragment(st: SessionTrace, opts?: DocumentOptio
   }).join("");
   const trees = st.skills.map(part => `<h3 style="${H.h3}">${esc(part.skillName)}</h3>${treeHtml(part, lang)}`).join("");
   const contextLoads = st.contextLoads?.length
-    ? `<h2 style="${H.h2}">${en ? "Always-loaded context (loaded into context)" : "常時文脈（コンテキストへの読み込み）"}</h2><ul>${st.contextLoads.map(l => `<li>${esc(l.path)}${l.at ? ` (${esc(formatLocalDateTime(l.at, lang))})` : ""}</li>`).join("")}</ul>${startUsageText(st, lang) ? `<p>${esc(startUsageText(st, lang))}</p>` : ""}<p>${en ? "Documents that are always loaded as the session's context, apart from skill activation (such as steering)." : "スキル起動とは別に、セッションの文脈として常に読み込まれる文書（steering など）です。"}</p>` : "";
+    ? `<h2 style="${H.h2}">${en ? "Always-loaded context amount" : "常時コンテキスト量"}</h2><ul>${st.contextLoads.map(l => `<li>${esc(l.path)}${l.at ? ` (${esc(formatLocalDateTime(l.at, lang))})` : ""}</li>`).join("")}</ul>${startUsageText(st, lang) ? `<p>${esc(startUsageText(st, lang))}</p>` : ""}<p>${en ? "Documents that are always loaded as the session's context, apart from skill activation (such as steering)." : "スキル起動とは別に、セッションの文脈として常に読み込まれる文書（steering など）です。"}</p>` : "";
   const unref = st.unreferencedReads.length
     ? `<h2 style="${H.h2}">${en ? "Files read inside the skill (unreferenced)" : "スキル内（未参照）で読まれたファイル"}</h2><ul>${st.unreferencedReads.map(r => `<li>${esc(r.path)}${en ? ` (${esc(r.tool)} / ${esc(r.at ? formatLocalDateTime(r.at, lang) : "")})` : `（${esc(r.tool)} ／ ${esc(r.at ? formatLocalDateTime(r.at, lang) : "")}）`}${r.failed ? (en ? " (read failed)" : "（読取失敗）") : ""}${r.title ? ` — ${esc(r.title)}` : ""}</li>`).join("")}</ul>` : "";
   const outside = st.outsideReads.length
@@ -624,7 +624,7 @@ ${trees}
 ${contextLoads}
 <h2 style="${H.h2}">${st.source === "kiro" ? (en ? "Credit usage" : "クレジット実測") : (en ? "Token usage" : "トークン実測")}</h2>
 ${measuredHtml(st, lang)}
-<h2 style="${H.h2}">${en ? "Context window usage" : "コンテキストウィンドウ使用量"}</h2>
+<h2 style="${H.h2}">${en ? "Context window occupancy" : "コンテキストウィンドウ占有量"}</h2>
 ${contextHtml(st, lang)}${unref}${outside}
 ${annotationsHtml(st, lang)}
 ${notesHtmlSections(true, opts)}
@@ -641,8 +641,8 @@ export function renderSkillHtmlFragment(st: SessionTrace, part: SkillPart, opts?
 <h1 style="${H.h1}">${en ? "Skill summary" : "スキルサマリ"} — ${esc(part.skillName)}</h1>
 ${metaHtml(st, lang)}
 <div style="${H.note}">${en
-    ? `Showing only this skill's scope. ${st.source === "kiro" ? "Credit usage" : "Token usage"} and context window usage are session-wide values (not measurements of this skill alone). Arrival order numbers run across the whole session.`
-    : `このスキルの範囲だけを表示しています。${st.source === "kiro" ? "クレジット実測" : "トークン実測"}とコンテキストウィンドウ使用量はセッション全体の値です（このスキル単独の実測ではありません）。到達順の番号はセッション全体の通し番号です。`}</div>
+    ? `Showing only this skill's scope. ${st.source === "kiro" ? "Credit usage" : "Token usage"} and context window occupancy are session-wide values (not measurements of this skill alone). Arrival order numbers run across the whole session.`
+    : `このスキルの範囲だけを表示しています。${st.source === "kiro" ? "クレジット実測" : "トークン実測"}とコンテキストウィンドウ占有量はセッション全体の値です（このスキル単独の実測ではありません）。到達順の番号はセッション全体の通し番号です。`}</div>
 <p style="${H.muted}">${en ? "Prompt" : "プロンプト"}</p>
 ${promptHtml(st)}
 <p>${en ? "Arrivals" : "到達"}: ${pill("A", lang)} <b>${counts.A}</b>${en ? " (loading into context confirmed)" : "（コンテキストへの読み込みを確認）"} / ${pill("B", lang)} <b>${counts.B}</b>${en ? " (read)" : "（読み取り）"} / ${pill("C", lang)} <b>${counts.C}</b>${en ? " (mention only)" : "（言及のみ）"} / ${en ? "No record" : "記録なし"} <b>${counts.N}</b> / ${en ? `${part.nodes.length} files in total` : `全 ${part.nodes.length} ファイル`}</p>
@@ -652,7 +652,7 @@ ${treeHtml(part, lang)}
 <table style="${H.table}"><tr><th style="${H.cell}">${en ? "File" : "ファイル"}</th><th style="${H.cell}">${en ? "Certainty" : "確度"}</th><th style="${H.cell}">${en ? "Order" : "順"}</th><th style="${H.cell}">${en ? "First seen" : "初出"}</th><th style="${H.cell}">${en ? "Evidence" : "根拠"}</th><th style="${H.cell}">${en ? "Est. tokens" : "推定トークン"}</th></tr>${nodeRows}</table>
 <h2 style="${H.h2}">${st.source === "kiro" ? (en ? "Credit usage" : "クレジット実測") : (en ? "Token usage" : "トークン実測")}${en ? " (session-wide)" : "（セッション全体）"}</h2>
 ${measuredHtml(st, lang)}
-<h2 style="${H.h2}">${en ? "Context window usage (session-wide)" : "コンテキストウィンドウ使用量（セッション全体）"}</h2>
+<h2 style="${H.h2}">${en ? "Context window occupancy (session-wide)" : "コンテキストウィンドウ占有量（セッション全体）"}</h2>
 ${contextHtml(st, lang)}${notesHtmlSections(false, opts)}
 </div>`;
 }

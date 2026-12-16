@@ -1,6 +1,6 @@
 # SkillTrace-Solo
 
-[![Version](https://img.shields.io/badge/version-v1.20.2-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-v1.21.0-blue.svg)](package.json)
 [![Visual Studio Marketplace](https://vsmarketplacebadges.dev/version/masanori-satake.skilltrace-solo.svg?label=Marketplace&color=blue)](https://marketplace.visualstudio.com/items?itemName=masanori-satake.skilltrace-solo)
 [![Open VSX](https://img.shields.io/open-vsx/v/masanori-satake/skilltrace-solo?label=Open%20VSX)](https://open-vsx.org/extension/masanori-satake/skilltrace-solo)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/masanori-satake/SkillTrace-Solo)](https://github.com/masanori-satake/SkillTrace-Solo/releases)
@@ -74,13 +74,13 @@ When GitHub Copilot or Amazon Kiro runs a skill, it follows references from `SKI
    - The skill summary opens with a node-link diagram of the designed reference structure: shared references converge on a single node and cycles appear as loops. Node colour is the certainty of arrival, size is estimated tokens. Read it next to the co-reading graph to compare the designed structure with the structure of actual use.
 
 10. **A learning aid, not just a meter**
-   - Bundled learning docs (`docs/learning/`) explain the concepts behind the displays — "read" vs "loaded into context", token kinds and credits, and how Copilot's and Kiro's session records compare — using real session numbers. Open them from the "SkillTrace: Open Learning Docs" command.
+    - Bundled learning docs (`docs/learning/`) explain the concepts behind the displays — "read" vs "loaded into context", token kinds and credits, and how Copilot's and Kiro's session records compare — using real session numbers. Open them from the "SkillTrace: Open Learning Docs" command.
 
 11. **Session annotations — verdicts and notes that never touch the records**
-   - Verdicts (good / ok / bad) and notes about a session, or about a single turn in it, live in separate annotation files (`.skilltrace-annotations/` in your home folder, and in a workspace folder when shared) — the session records themselves are never modified. You can add, change, and retract your own verdicts and notes from the history (the session item's context menu) or the Command Palette; the default destination is your personal folder, and the shared folder is used only when you choose it. The latest verdict shows in the history, and the session summary lists all annotations, including ones written by other tools: the format is an open specification (`docs/session-annotations.md`), and values can carry a type (percent, duration, …) so summaries can format them properly.
+    - Verdicts (good / ok / bad) and notes about a session, or about a single turn in it, live in separate annotation files (`.skilltrace-annotations/` in your home folder, and in a workspace folder when shared) — the session records themselves are never modified. You can add, change, and retract your own verdicts and notes from the history (the session item's context menu) or the Command Palette; the default destination is your personal folder, and the shared folder is used only when you choose it. The latest verdict shows in the history, and the session summary lists all annotations, including ones written by other tools: the format is an open specification (`docs/session-annotations.md`), and values can carry a type (percent, duration, …) so summaries can format them properly.
 
 12. **Skills outside the workspace, located from the record**
-   - When an activated skill lives outside the session's workspace — for example in a dedicated skills repository — its location is looked up in the paths the record itself contains (read paths, invocation strings, inclusion documents). If the folder exists and contains SKILL.md, the skill is treated as found: its reference tree, arrivals and token totals are shown as usual, with a note in the summary and the tree saying it was located from the record and where it lives. Only paths that actually appear in the record are used; no additional directories are scanned.
+    - When an activated skill lives outside the session's workspace — for example in a dedicated skills repository — its location is looked up in the paths the record itself contains (read paths, invocation strings, inclusion documents). If the folder exists and contains SKILL.md, the skill is treated as found: its reference tree, arrivals and token totals are shown as usual, with a note in the summary and the tree saying it was located from the record and where it lives. Only paths that actually appear in the record are used; no additional directories are scanned.
 
 ---
 
@@ -89,7 +89,7 @@ When GitHub Copilot or Amazon Kiro runs a skill, it follows references from `SKI
 
 - From the Visual Studio Marketplace: search for **SkillTrace-Solo**, or install from the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=masanori-satake.skilltrace-solo). Updates arrive through VS Code as usual.
 - From a VSIX file:
-  1. Download `skilltrace-solo-1.20.2.vsix` from [GitHub Releases](https://github.com/masanori-satake/SkillTrace-Solo/releases)
+  1. Download `skilltrace-solo-1.21.0.vsix` from [GitHub Releases](https://github.com/masanori-satake/SkillTrace-Solo/releases)
   2. In VS Code, run "Extensions: Install from VSIX..." from the Command Palette and select the file.
 
 ---
@@ -209,7 +209,7 @@ MIT — see [LICENSE](LICENSE).
 
 **SkillTrace-Solo** は、AI エージェントが Agent Skill を実行したときに *実際に* どのファイルを読み込んだかを表示する、軽量・100%ローカルの VS Code 拡張機能です。同じスキルを静的に解析する [SkillMap-Solo](https://marketplace.visualstudio.com/items?itemName=masanori-satake.skillmap-solo) に対する、動的解析の担当です。
 
-GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` から `references/` やその先へ参照を辿ります。しかし画面のどこを見ても、実際にどこまで辿り着いたか、いくら消費したか、コンテキストウィンドウがどれだけ埋まったかは分かりません。SkillTrace は、エージェントが標準で書き出しているセッション記録（Copilot CLI: `~/.copilot/session-state/<id>/events.jsonl`、Kiro: `~/.kiro/sessions/<バケット>/sess_<UUID>/`、VS Code チャット: `workspaceStorage/<ハッシュ>/chatSessions/<ID>.jsonl`）をスキルの参照グラフに重ね、ファイルごとの到達の確度、実測（Copilot はトークン、Kiro はクレジット）、コンテキストウィンドウ使用量を表示します。設定は不要で、記録は標準で書かれるため、過去のセッションも後から分析できます。
+GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` から `references/` やその先へ参照を辿ります。しかし画面のどこを見ても、実際にどこまで辿り着いたか、いくら消費したか、コンテキストウィンドウがどれだけ埋まったかは分かりません。SkillTrace は、エージェントが標準で書き出しているセッション記録（Copilot CLI: `~/.copilot/session-state/<id>/events.jsonl`、Kiro: `~/.kiro/sessions/<バケット>/sess_<UUID>/`、VS Code チャット: `workspaceStorage/<ハッシュ>/chatSessions/<ID>.jsonl`）をスキルの参照グラフに重ね、ファイルごとの到達の確度、実測（Copilot はトークン、Kiro はクレジット）、コンテキストウィンドウ占有量を表示します。設定は不要で、記録は標準で書かれるため、過去のセッションも後から分析できます。
 
 ---
 
@@ -241,10 +241,10 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
    - **確度高**: 内容がモデルのコンテキストに読み込まれたことを記録で確認できた。**確度中**: ファイルを読むツール呼び出しが成功した。**確度低**: 言及のみ。
    - 記録が見つからないファイルは「記録なし」と表示します。これは「読まれていない」ことの証明ではありません。到達順の番号はセッション全体の通し番号で、再生ボタンでその順に点灯させることもできます。
 
-3. **実測とコンテキストウィンドウ使用量**
+3. **実測とコンテキストウィンドウ占有量**
    - セッション記録から、ターン別と合計の実測を表示します。Copilot は入力 / 出力 / キャッシュ読取 / キャッシュ書込 / 推論トークンと、入力のうちキャッシュ再利用で済んだ割合。Kiro は記録にトークン数がないため、ターンごとのクレジットで表示します。VS Code チャットは記録に両方が残るため、入力 / 出力トークンとリクエストごとのクレジットを表示します。
-   - コンテキストウィンドウ使用量のグラフで、最後のターン時点で窓がどれだけ埋まっていたかを表示します（Kiro は記録に残る使用率 %）。静かに精度を落とす「あふれ」が見えるようになります。推移は文書コピーにも入ります（HTML は SVG のグラフ、Markdown はブロック文字のスパークラインと最大値）。
-   - スキルが起動しなかったセッション（Kiro の仕様駆動など）でも、記録にあれば常時文脈（steering / AGENTS.md）と実測を表示します。
+   - コンテキストウィンドウ占有量のグラフで、最後のターン時点で窓がどれだけ埋まっていたかを表示します（Kiro は記録に残る使用率 %）。静かに精度を落とす「あふれ」が見えるようになります。推移は文書コピーにも入ります（HTML は SVG のグラフ、Markdown はブロック文字のスパークラインと最大値）。
+   - スキルが起動しなかったセッション（Kiro の仕様駆動など）でも、記録にあれば常時コンテキスト（steering / AGENTS.md）と実測を表示します。
    - 履歴ツリーとサマリのツリーでは、各ファイルに、そのスキルの全ファイルの推定トークン合計に対する割合をバーで添えます。重いファイルが一目で分かります。文書コピーではノード詳細の表にもバーを添えます（ノード詳細は文書コピーのみの表で、画面のスキルサマリではツリー側にバーが付きます）。
 
 4. **説明が自己完結する二層のサマリ**
@@ -267,13 +267,13 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
    - スキルサマリの先頭に、設計した参照構造のノードリンク図を示します。共有参照は1つの円に集まり、循環は輪として見えます。円の色は到達の確度、大きさは推定トークンです。同時読み込みグラフと見比べることで、「設計した構造」と「実際に使われた構造」を比較できます。
 
 10. **計測ツールであり、学習の道具でもある**
-   - 同梱の学習ドキュメント（`docs/learning/`）が、表示の背後にある概念 — 「読んだ」と「コンテキストに読み込まれた」の違い、トークンの種類とクレジット、Copilot と Kiro のセッション記録の対比 — を、実セッションの数値で解説します。「SkillTrace: 学習ドキュメントを開く」コマンドから開けます。
+    - 同梱の学習ドキュメント（`docs/learning/`）が、表示の背後にある概念 — 「読んだ」と「コンテキストに読み込まれた」の違い、トークンの種類とクレジット、Copilot と Kiro のセッション記録の対比 — を、実セッションの数値で解説します。「SkillTrace: 学習ドキュメントを開く」コマンドから開けます。
 
 11. **セッション注釈 — 記録に触れない評価とメモ**
-   - セッションやその中のターンへの評価（good / ok / bad）とメモは、セッション記録そのものではなく、別の注釈ファイル（個人用はホームフォルダの `.skilltrace-annotations/`、共有用はワークスペースフォルダ）に記録します。自分の評価とメモは、履歴（セッション項目のコンテキストメニュー）またはコマンドパレットから追加・変更・取り消しができ、書き込み先の既定は個人用で、共有用は選んだ場合だけ使います。最新の評価は履歴に表示され、セッションサマリには他のツールが書いた分も含めて注釈が一覧されます。形式は公開仕様（`docs/session-annotations.md`）で、値には型（percent、duration など）を付けられるため、サマリ側で型に適した整形ができます。
+    - セッションやその中のターンへの評価（good / ok / bad）とメモは、セッション記録そのものではなく、別の注釈ファイル（個人用はホームフォルダの `.skilltrace-annotations/`、共有用はワークスペースフォルダ）に記録します。自分の評価とメモは、履歴（セッション項目のコンテキストメニュー）またはコマンドパレットから追加・変更・取り消しができ、書き込み先の既定は個人用で、共有用は選んだ場合だけ使います。最新の評価は履歴に表示され、セッションサマリには他のツールが書いた分も含めて注釈が一覧されます。形式は公開仕様（`docs/session-annotations.md`）で、値には型（percent、duration など）を付けられるため、サマリ側で型に適した整形ができます。
 
 12. **ワークスペース外のスキルを、記録から特定**
-   - 起動したスキルがセッションのワークスペース外にある場合（スキル専用リポジトリにあるスキルなど）、記録自体に残るパス（読み取りパス、起動イベントの文字列、取り込み文書のパス）から所在を探します。そのフォルダが実在して SKILL.md を含んでいれば、そのスキルとして扱い、参照ツリー・到達の内訳・推定トークン合計を通常どおり表示します。サマリとツリーには、記録から特定したことと所在を注記します。使うのは記録に実際に現れたパスだけで、追加のディレクトリ走査はしません。
+    - 起動したスキルがセッションのワークスペース外にある場合（スキル専用リポジトリにあるスキルなど）、記録自体に残るパス（読み取りパス、起動イベントの文字列、取り込み文書のパス）から所在を探します。そのフォルダが実在して SKILL.md を含んでいれば、そのスキルとして扱い、参照ツリー・到達の内訳・推定トークン合計を通常どおり表示します。サマリとツリーには、記録から特定したことと所在を注記します。使うのは記録に実際に現れたパスだけで、追加のディレクトリ走査はしません。
 
 ---
 
@@ -282,7 +282,7 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
 
 - Visual Studio Marketplace から: **SkillTrace-Solo** で検索するか、[Marketplace のページ](https://marketplace.visualstudio.com/items?itemName=masanori-satake.skilltrace-solo)からインストールしてください。更新は通常どおり VS Code 経由で届きます。
 - VSIX ファイルから:
-  1. [GitHub Releases](https://github.com/masanori-satake/SkillTrace-Solo/releases) から `skilltrace-solo-1.20.2.vsix` をダウンロードする
+  1. [GitHub Releases](https://github.com/masanori-satake/SkillTrace-Solo/releases) から `skilltrace-solo-1.21.0.vsix` をダウンロードする
   2. VS Code のコマンドパレットで「Extensions: Install from VSIX...」を実行し、ファイルを選ぶ
 
 ---
@@ -362,7 +362,7 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
 - プラットフォームの記録形式が変わると、到達の対応付けに漏れが出ることがあります。「記録なし」は「読まれていない」という意味では決してありません。
 - Kiro のセッションでは、記録にトークン数がないため、実測はクレジット、文脈使用量は割合（%）で表示します。両プラットフォームの数値は相互に換算できません。
 - ファイルごとに表示するトークン数はファイルサイズからの推定です。「実測」と付いている使用量だけがセッション記録由来の値です。
-- 静的なコンテキストウィンドウ使用率ゲージ（スキルの推定サイズ ÷ モデル別の窓）は v1 には入っていません。静的解析を担う SkillMap-Solo と合わせて計画しています。
+- 静的なコンテキストウィンドウ占有率ゲージ（スキルの推定サイズ ÷ モデル別の窓）は v1 には入っていません。静的解析を担う SkillMap-Solo と合わせて計画しています。
 
 ---
 
@@ -370,7 +370,7 @@ GitHub Copilot や Amazon Kiro がスキルを実行すると、`SKILL.md` か�
 ### 🧭 ロードマップ
 
 - セッション比較
-- 静的コンテキストウィンドウ使用率ゲージ（SkillMap-Solo と連携）
+- 静的コンテキストウィンドウ占有率ゲージ（SkillMap-Solo と連携）
 - 履歴の検索・フィルタ
 - 学習ドキュメント第2弾（他環境での利用実績を踏まえて）
 

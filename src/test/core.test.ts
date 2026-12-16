@@ -64,7 +64,7 @@ test("matches the Phase 1 CLI ground truth on the same fixture", () => {
 test("report renders with the context window usage section", () => {
   const { graph, trace } = fixtureTrace();
   const html = renderHtml(trace, graph);
-  assert.ok(html.includes("コンテキストウィンドウ使用量"));
+  assert.ok(html.includes("コンテキストウィンドウ占有量"));
   assert.ok(html.includes("読み方の注意"));
 });
 

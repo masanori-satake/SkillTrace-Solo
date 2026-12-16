@@ -154,17 +154,17 @@ test("kiro trace: a session without skill activation still shows context loads a
   assert.equal(trace.outsideReads.length, 1);
   assert.ok(Math.abs((trace.creditsTotal ?? 0) - 19.877) < 1e-9);
   const html = renderSessionHtml(trace);
-  assert.ok(html.includes("常時文脈"));
+  assert.ok(html.includes("常時コンテキスト"));
   assert.ok(html.includes("AGENTS.md"));
   assert.ok(html.includes("19.88"));
   assert.ok(html.includes("スキル起動は検出されませんでした"));
-  // 最初に記録された使用率（最初の contextUsage = 12.5%）が常時文脈の節に併記される（Issue #9）
+  // 最初に記録された使用率（最初の contextUsage = 12.5%）が常時コンテキストの節に併記される（Issue #9）
   // 画面サマリには文書コピー用の Markdown が script 内に埋め込まれるため、可視部分と断片を分けて検証する
   const visibleHtml = html.replace(/<script>[\s\S]*?<\/script>/g, "");
-  assert.ok(visibleHtml.includes("最初に記録されたコンテキストウィンドウ使用率: 12.5%"));
-  assert.ok(renderSessionHtmlFragment(trace).includes("最初に記録されたコンテキストウィンドウ使用率: 12.5%"));
+  assert.ok(visibleHtml.includes("最初に記録されたコンテキストウィンドウ占有率: 12.5%"));
+  assert.ok(renderSessionHtmlFragment(trace).includes("最初に記録されたコンテキストウィンドウ占有率: 12.5%"));
   const md = renderSessionMarkdown(trace);
-  assert.ok(md.includes("最初に記録されたコンテキストウィンドウ使用率: 12.5%"));
+  assert.ok(md.includes("最初に記録されたコンテキストウィンドウ占有率: 12.5%"));
 });
 
 test("kiro trace: steering_inclusion documents give grade A", () => {

@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.21.0] - 2026-12-16
+
+### English
+
+- Common metric labels shared with the agent-harness learning material:
+  glossary entries now carry labels such as
+  `[ターン別入力量：そのターンにLLMに入力された全体の量]`, and display
+  names were aligned to them (input/output columns, always-loaded
+  context amount, context window occupancy amount/ratio instead of
+  usage). No behaviour change beyond wording.
+
+### 日本語
+
+- ハーネス教材と共通の指標ラベルを追加。用語の説明に
+  `[ターン別入力量：そのターンにLLMに入力された全体の量]` のような
+  ラベルを付け、表示名もラベルに揃えた（入力／出力の列名、
+  常時コンテキスト量、コンテキストウィンドウ占有量／占有率）。
+  文言以外の振る舞いの変更はない。
+
 ## [1.20.2] - 2026-12-08
 
 ### English
