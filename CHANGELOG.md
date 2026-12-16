@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.21.2] - 2026-12-16
+
+### English
+
+- Glossary cleanup: removed the bracketed metric labels from the term
+  column; the term column now shows only the metric name and the
+  description explains it in plain sentences (metric names remain in
+  the text for cross-reference with the learning material).
+
+### 日本語
+
+- 用語の説明を整理。用語列から括弧付き指標ラベルを外し、用語列は
+  指標名だけ、説明列が文章で説明する構成に戻した（指標名は説明文に
+  残るため、教材のラベルと照合できる）。
+
 ## [1.21.1] - 2026-12-16
 
 ### English
